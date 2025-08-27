@@ -38,7 +38,7 @@ function evolve(A::AbstractMatrix, B::AbstractMatrix, K::AbstractMatrix, H::Inte
   λ22 = λ[4]
   K_error = [K[1, :][1]*(1+λ11) K[1, :][2]*(1+λ12) K[1, :][3]; K[2, :][1]*(1+λ21) K[2, :][2]*(1+λ22) K[2, :][3]]
   for k in 2:H
-    u[k] = K_error * z[k]
+    u[k] = - K_error * z[k]
     z[k+1] = A * z[k] + B * u[k]
   end
   return z, u
@@ -52,7 +52,7 @@ function ideal_evolve(A::AbstractMatrix, B::AbstractMatrix, K::AbstractMatrix, H
   u[1] = u0
   for k in 1:H
     x[k+1] = A * x[k] + B * u[k]
-    u[k+1] = K * x[k+1]
+    u[k+1] = - K * x[k+1]
   end
   return x, u
 end
