@@ -33,6 +33,7 @@ function evolve(A::AbstractMatrix, B::AbstractMatrix, K::AbstractMatrix, H::Inte
   z[2][end-length(u2_0)+1:end, :] .= 0
   λ21 = nothing
   λ22 = nothing
+  z_fix = z[2]
   for k in 2:H
     λ = generate_uncertainty(σ1, σ2, μ)
     λ11 = λ[1]
@@ -42,7 +43,11 @@ function evolve(A::AbstractMatrix, B::AbstractMatrix, K::AbstractMatrix, H::Inte
       λ22 = λ[4]
     end
     K_error = [K[1, :][1]*(1+λ11) K[1, :][2]*(1+λ12) K[1, :][3]; K[2, :][1]*(1+λ21) K[2, :][2]*(1+λ22) K[2, :][3]]
-    u[k] = - K_error * z[k]
+    u[k] = -[dot(K_error[1, :], z[k]);
+         dot(K_error[2, :], z_fix)]
+    if mod((k-2), n) == 0
+      z_fix = z[k]
+    end
     z[k+1] = A * z[k] + B * u[k]
   end
   return z, u
